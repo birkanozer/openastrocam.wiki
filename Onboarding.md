@@ -10,19 +10,18 @@ Do the first run **indoors, with the mount unloaded**, and keep a hand on STOP.
 - [2. Power up](#2-power-up)
 - [3. Connect the phone](#3-connect-the-phone)
 - [4. Clock and site](#4-clock-and-site)
-- [5. Calibrate the level sensor (once)](#5-calibrate-the-level-sensor-once)
-- [6. Home and level](#6-home-and-level)
-- [7. Rough polar alignment](#7-rough-polar-alignment)
-- [8. Align on a star (Easy start)](#8-align-on-a-star-easy-start)
-- [9. First GoTo](#9-first-goto)
-- [10. First photo](#10-first-photo)
-- [11. Fine polar alignment by solving](#11-fine-polar-alignment-by-solving)
+- [5. Set home at the OAE marks](#5-set-home-at-the-oae-marks)
+- [6. Rough polar alignment](#6-rough-polar-alignment)
+- [7. Align on a star](#7-align-on-a-star)
+- [8. First GoTo](#8-first-goto)
+- [9. First photo](#9-first-photo)
+- [10. Fine polar alignment by solving](#10-fine-polar-alignment-by-solving)
 - [Without a phone (LCD only)](#without-a-phone-lcd-only)
 - [First night checklist](#first-night-checklist)
 
 ## 1. Before you power up
 
-- Both ends of the link cable are labelled **"15 V – NOT USB"**, and it is plugged only into the Robin end and the
+- Both ends of the link cable are labelled **"15 V – NOT USB"**, and it is plugged only into the controller end and the
   camera module, never into the ESP32's own USB-C port.
 - The camera module's Mini-360 is set to 5.1 V.
 - The microSD card is in the ESP32 board (FAT32).
@@ -31,111 +30,108 @@ Do the first run **indoors, with the mount unloaded**, and keep a hand on STOP.
 
 ## 2. Power up
 
-Switch the supply on. The LCD shows the Status screen with **SET DATE & TIME** at the bottom: the Robin has no clock
-battery, so the date and time are set at every power-up (by the phone, or on the LCD).
+Switch the supply on. After the splash the LCD shows **Connecting to Link** for up to 15 s (any input skips it), then the
+Status screen. The Drive has no clock battery, so the date and time are set at every power-up: with the Link on a hotspot
+with internet it sets the clock by itself a few seconds in, and the bar reads **SET SITE** or **SET HOME** instead; with no
+Link (or no internet) the bar reads **SET DATE & TIME**, and the phone or the LCD sets it. The picture below is that case.
 
-![Status with no clock](images/lcd-status-no-clock.png)
+![Status with no clock](images/lcd-02-status-03-no-clock.png)
 
-Point and Track here stay locked until they are set.
+Point and Track here stay locked until they are set; the `SET SITE` and `SET HOME` bars follow, in that order (steps 4
+and 5).
 
 ## 3. Connect the phone
 
-1. Join the WiFi **`OAFE-Bridge`**, password **`oae12345`**.
+1. Join the WiFi **`OAFE-Link`**, password **`oafe12345`**. With a phone hotspot saved on the Link it can take about
+   20 s to appear (Own WiFi Auto, the default), and not at all while the Link is on your hotspot.
 2. Open **`http://oafe.local`** (or `http://192.168.4.1`) in Safari, Chrome or Firefox.
 3. **Change the WiFi password** on Settings > Network (8 or more characters). The access point restarts; rejoin with
    the new password.
 4. Optional: add your phone's hotspot (with mobile data) on the same page, for updates and the star catalog build.
-5. Optional: put the page on the home screen ([Bridge and Phone Guide](Bridge-and-Phone-Guide#home-screen-icon)).
+5. Optional: add the page to the phone as an icon ([Link and Phone Guide](Link-and-Phone-Guide#phone-icon)).
 
 ## 4. Clock and site
 
 - **Clock:** the page sets the board's date, time and time zone from the phone by itself when it connects. Check on
   Settings > Setup that Clock says "Set from the phone"; **Set clock from phone** does it by hand.
 - **Site:** **Use phone location** (needs internet on the phone: it opens a small GitHub page for the GPS fix), or type
-  the latitude and longitude (decimal degrees, north and east positive) and **Use typed site**. The board remembers it.
+  the latitude and longitude (decimal degrees, north and east positive) and **Use typed site**. The board keeps it, but
+  after every power-up it counts only once sent again: repeat **Use phone location** or **Use typed site** each time
+  (or on the LCD open Settings > Setup > Latitude, then Longitude, and click through each). GoTo and tracking wait for it.
 
-![Setup](images/web-settings-setup.png)
+![Setup](images/web-06-settings-00-setup.png)
 
 **Polar alt** on that page (and on the LCD under Settings > Setup) is your latitude without its sign: the elevation the
 polar axis must have.
 
-## 5. Calibrate the level sensor (once)
+## 5. Set home at the OAE marks
 
-Needed once, so the MPU-6050 knows what "home" and "level" are. Until then Home RA and Level ALT are refused
-("Calibrate 1st").
+There are no switches and no level sensor: home is set by eye, and plate solving refines it later.
 
-1. Turn RA by hand or with Adjust until the mount sits at the **RA home mark** of the OAE (counterweight straight down).
-2. Measure the real elevation of the polar axis with an inclinometer or a phone level app laid along it.
-3. Phone: Settings > Setup > Level > **Polar axis elevation now (°)**, type it, **Calibrate**. LCD: Settings > Level >
-   **Calibrate**, enter it.
+1. Turn RA (by hand with the clutch, or with Adjust) until the mount sits at the **RA home mark** of the OAE
+   (counterweight straight down).
+2. Turn DEC until the telescope points along the polar axis (the DEC home mark).
+3. Set ALT by eye to the polar altitude (Polar alt above), with the ALT knob or the ALT motor on Adjust.
+4. LCD: Adjust (or the menu's **Set home** row, or the **SET HOME** bar) > the `≡` cell > **Set home all**, or on the phone Adjust > **Set home for all**. The mount must be
+   idle (not tracking). Home is not kept across power-up: do this after every power-up. GoTo, tracking and Sync wait
+   for it (and for the date and time and the site), Go home waits for it.
 
-With the optional DEC sensor: after Home RA, point the telescope along the polar axis by hand and press **Calibrate
-DEC** once.
+Solve and sync corrects RA and DEC later; the automatic alignment (step 10) corrects ALT and AZ and then home itself.
 
-## 6. Home and level
-
-Phone: Settings > Setup > **Home + level** (or Easy start offers it). LCD: Settings > Level > **Home+level**. The mount
-must be idle (not tracking).
-
-1. **Home RA**: RA turns until the sensor reads home (counterweight down).
-2. **Home DEC**: with the DEC sensor, DEC moves to the pole; without it, set DEC to the pole by hand.
-3. **Level ALT**: the ALT motor moves until the polar axis stands at the polar altitude.
-
-Any STOP (or a click on the LCD) stops it. Without the level sensor: line the mount up with the OAE marks by eye, then
-LCD Adjust > Options > **Set home all** (or the phone's Adjust > **Set home all**).
-
-## 7. Rough polar alignment
+## 6. Rough polar alignment
 
 Point the polar axis at the celestial pole: north (Polaris) in the northern hemisphere, south in the southern. ALT is
-already at the polar altitude after step 6; turn the AZ adjuster (or the AZ motor on Adjust) until the polar axis
-points at the pole. A compass app is close enough for a start; step 11 refines it.
+already near the polar altitude after step 5; turn the AZ adjuster (or the AZ motor on Adjust) until the polar axis
+points at the pole. A compass app is close enough for a start; step 10 refines it.
 
-## 8. Align on a star (Easy start)
+## 7. Align on a star
 
-Menu > **Easy start** ([Bridge and Phone Guide](Bridge-and-Phone-Guide#easy-start)):
+With the star catalog on the card the automatic alignment (step 10) does this from the sky; afterwards Adjust > Align >
+**Test on a bright star** goes to a bright star that is up and shows how far off the GoTo landed, and **Solve and sync
+here** takes the rest out.
 
-| Pick a star | Centre it |
-| --- | --- |
-| ![Pick](images/web-start-pick.png) | ![Centre](images/web-start-centre.png) |
+Without the catalog: Point page, pick a bright star that is up (Vega, Altair, Capella...), **GO**, centre it in the
+eyepiece with Adjust > **Hold** (the pad), then **SYNC** on the Point card. A second star far away shows how good it is.
 
-1. Tap one of the 3 offered stars: the mount slews there.
-2. Centre it on the cross in the live view with the pad (or in the eyepiece), then **SYNC**. With the star catalog on
-   the card, **Solve & Sync** does it by itself.
-3. Take the second star when offered; the offset it shows (arc-minutes) is how good the alignment is. **Finish** skips
-   it.
-
-## 9. First GoTo
+## 8. First GoTo
 
 Point page: search "M42" (or anything above the horizon), tap it, read the card (altitude, Sun distance, warnings), then
 **GO**. The mount slews and starts tracking on arrival. **Never point a telescope at the Sun**: the mount refuses
 targets within 15° of it, but check anyway.
 
-![Target card](images/web-point-confirm.png)
+![Target card](images/web-02-point-02-confirm.png)
 
-## 10. First photo
+## 9. First photo
 
-1. Camera page: live view on a bright star. Switch **Auto exposure** and **Auto gain** off; about 1 s exposure shows
-   stars.
-2. Check that the **Optics** chip shows the eyepiece and Barlow you use ([Camera and Imaging](Camera-and-Imaging#telescope-and-optics)).
+1. Camera page: **Live** on a bright star. In its settings (the cog), switch **Auto exposure** and **Auto gain** off;
+   about 1 s exposure shows stars. **Frame** (the default) shows fainter stars by itself.
+2. Check that the **Optics** dropdown shows the eyepiece and Barlow you use ([Camera and Imaging](Camera-and-Imaging#telescope-and-optics)).
 3. Focus: by hand first, then Adjust > Focus > **Autofocus** on the same star.
-4. **Imaging session**: exposure 5 s, 10 frames, gain 1, a target name, **Start session**. The first frame comes 60 s
-   after Start. When it ends, the stack shows on the page; download the JPEG, the FITS and session.txt.
-5. Later: dark frames with the cap on (tick **Dark**), longer exposures, guiding.
+4. **Imaging session**: Frame preset **Auto x2**, **Shots** 10, **Start session** (or a preset such as 10 s x2). The
+   first frame comes about two minutes after Start (Auto first takes one probe frame to pick the exposure). When it ends,
+   the Last stack card shows the stack; download the JPEG, the FITS and session.txt.
+5. Later: dark frames with the cap on (Settings > Camera > **Create dark frames**, about 45 to 50 minutes for the 4 default pairs of 30 frames), longer exposures, and a guide
+   calibration (Settings > Camera > Calibrate): guiding then runs by itself during every session.
 
-## 11. Fine polar alignment by solving
+## 10. Fine polar alignment by solving
 
-With the star catalog on the card ([Star Catalog](Star-Catalog)): Camera page > **Polar alignment**. Point near the pole
-region, RA turn 60°, **Start**. Follow "Raise/Lower ALT by x′" and "Turn AZ left/right by y′" (or **Correct ALT**),
-then **Solve again**, until both are a few arc-minutes. Do not move DEC in between.
+With the star catalog on the card ([Star Catalog](Star-Catalog)), the ALT and AZ motors and home set at the marks:
+Adjust > **Align**. When the readiness row is all ticked (tracking on too), put in the eyepiece it suggests and press **Start
+automatic alignment**. It focuses, solves at home, turns RA and solves again, corrects ALT and AZ with the motors until
+both are under 3′, then goes home, turns DEC 20° off the pole, solves and moves home to the solved position (northern
+sites), and goes home again ([Camera and Imaging](Camera-and-Imaging#polar-alignment-by-solving)). The RA limits and the
+meridian flip then count from the corrected home. Any STOP ends it; keep the page open while it runs.
 
 ## Without a phone (LCD only)
 
 1. Status > click the **SET DATE & TIME** bar: enter the date, then the time.
-2. Settings > Setup: UTC offset, latitude, longitude.
-3. Settings > Level > **Home+level** (or Adjust > Options > Set home all at the OAE marks).
-4. Menu > **Point**: type the RA and Dec of a bright star (of date), GO, centre it with Adjust, then Adjust > Options >
-   **Sync on target**.
-5. Menu > Point for each target. [Robin LCD Guide](Robin-LCD-Guide).
+2. Settings > Setup: UTC offset, latitude, longitude (once). After every power-up click the **SET SITE** bar: the stored
+   latitude, one click, then the longitude, one click (GoTo and tracking wait for both).
+3. At the OAE marks: click the **SET HOME** bar (it opens Adjust), then the `≡` cell > **Set home all**. The menu's
+   fourth row then reads **Go home**.
+4. Menu > **Point**: type the RA and Dec of a bright star (of date), GO, centre it with Adjust, then Point again with
+   the same coordinates > **SYNC**.
+5. Menu > Point for each target. [Drive LCD Guide](Drive-LCD-Guide).
 
 ## First night checklist
 
@@ -145,35 +141,38 @@ Under the sky for the first time? Work through this in order; stop and note what
 
 - [ ] `stars.bin` on the card as `OAFE/CATALOG/stars.bin` ([Star Catalog](Star-Catalog)).
 - [ ] Power bank (15 V PD) and phone charged.
-- [ ] A phone hotspot with mobile data saved in the bridge (for the catalog build and updates; everything else works on
-      `OAFE-Bridge` alone).
-- [ ] Bridge on the latest release (Settings > Update).
+- [ ] A phone hotspot with mobile data saved in the Link (for the catalog build and updates; everything else works on
+      `OAFE-Link` alone).
+- [ ] Link on the latest release (Settings > Update).
 
-**Set-up**: power the Robin and the bridge (power off before plugging the cable), phone on `OAFE-Bridge`, clock and
-site, Home + level (or the OAE marks and Set home).
+**Set-up**: power the Drive and the Link (power off before plugging the cable), phone on `OAFE-Link`, clock and
+site, the OAE marks and Set home.
 
-**Align**: Easy start, first star (SYNC), second star (note the offset).
+**Align**: Point page, a bright star, GO, centre it with Adjust > Hold, SYNC; a second star far away (note the offset).
 
 **Focus**: live view on a bright star (1 s), focus by hand, then autofocus; note whether it ends sharper.
 
-**Plate solve**: a star-rich field, exposure 2 to 4 s, gain 8, **Solve**. Note the time, the scale (about 1.43″/px with
-the 12.5 mm; if a few % off, **Use measured**), the rotation and the fit error. **Sync**, slew a little away, **Solve +
-GoTo again**: it should land on the target.
+**Plate solve**: a star-rich field, **Solve and sync here** (exposure Auto). Note the time, the exposure it chose, the
+scale (about 1.43″/px with the 12.5 mm; if a few % off, **Use measured**), the rotation and the fit error.
 
-**Polar alignment**: near the pole, turn 60°, Start, follow the hints, **Correct ALT** once, **Solve again**.
+**Automatic alignment** (Adjust > Align): from home, **Start automatic alignment**; note each stage's value, the rounds, whether
+the AZ error shrank after the first correction (if it grew, the AZ motor turns the wrong way) and the home shift. Then
+**Test on a bright star** and note the offset.
 
-**Imaging**: gain x1, 5 s, 10 s, 20 s, 10 frames each. The background in session.txt should be about 130 to 170 of
-255 (more exposure or gain if lower, less if it clips). Look at the stack JPEG; download the FITS and session.txt.
+**Imaging**: Advanced, gain x1, 5 s, 10 s, 20 s, 10 frames each. The background in session.txt should be about 130
+to 170 of 255 (more exposure or gain if lower, less if it clips). Then an **Auto x2** session: note the exposure it
+locked (it aims at about 170). Look at the stack JPEG; download the FITS and session.txt.
 
-**Guiding**: near the target (and near the meridian and the equator): **Calibrate** (2 s), expect about a minute,
-then "Calibrated" with the angle and scale. **Start** from short exposures, watch the graph and the RMS; then guide on
-an imaging session's frames. Check that STOP, a GoTo or tracking off ends it.
+**Guiding**: near the target (and near the meridian and the equator): Settings > Camera, Eyepiece row, **Calibrate**
+(guide exposure 2 s), expect a minute or two, then the calibration with its date and scale. Start an imaging session:
+guiding starts by itself; watch the graph and the RMS. Check that a GoTo or a nudge pauses it and it resumes after the
+settle time (5 s), and that STOP or tracking off stops it until tracking is on again.
 
-**Darks last**: cap on, a session with **Dark** ticked at the lights' exposure and gain, 10+ frames. The next light
-session with that exposure and gain should say it subtracted the master dark.
+**Darks last**: cap on, Settings > Camera > **Create dark frames** (30 frames for each of the 4 default pairs, about 45 to 50 minutes; take them the same night as the lights). The next
+light session with one of those exposures and gains should say it subtracted the master dark.
 
 **Save and report**: each session's `session.txt`, the solve results, the polar error before and after, the guiding
 RMS and calibration numbers, and what failed with the time.
 
-**Safety**: STOP is on every page and every LCD screen: use it first, then think. The LCD's STOP reaches the bridge
-within about 1 s (guiding and a solve end then). Never plug the link cable into a computer, phone or charger.
+**Safety**: the docked mount bar on every phone page is STOP whenever the mount moves, and a click on the LCD always stops: use it first, then think (a phone STOP during a move that began while tracking is followed by tracking again; the LCD's click leaves it off). The LCD's STOP reaches the Link
+within about 1 s (guiding stops and a solve or Centre on target ends then). Never plug the link cable into a computer, phone or charger.

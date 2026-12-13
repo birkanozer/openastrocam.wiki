@@ -7,12 +7,14 @@
 - [Onboarding](Onboarding)
 
 **Use**
-- [Robin LCD Guide](Robin-LCD-Guide)
-- [Bridge and Phone Guide](Bridge-and-Phone-Guide)
+- [Drive LCD Guide](Drive-LCD-Guide)
+- [Link and Phone Guide](Link-and-Phone-Guide)
 - [Camera and Imaging](Camera-and-Imaging)
+- [Images and Sessions](Images-and-Sessions)
 - [Star Catalog](Star-Catalog)
 - [Field Reference](Field-Reference)
 - [Updates](Updates)
+- [Advanced Usage](Advanced-Usage)
 - [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)
 - [Glossary](Glossary)

@@ -1,13 +1,21 @@
 # Camera and Imaging
 
-The ESP32-S3 CAM on the eyepiece does all camera work on the bridge: live view, captures, long RAW exposures saved as
-FITS and stacked on the board, dark frames, plate solving, polar alignment by solving, autoguiding and autofocus. Camera
-frames never go through the Robin; guide pulses and solve syncs are ordinary LX200 commands to it. Words you may not
-know: [Glossary](Glossary).
+The ESP32-S3 CAM on the eyepiece (or on the finder) does all camera work on the Link: the Frame and Live views, saved
+images, long RAW exposures saved as FITS and stacked on the board, dark frames, Centre on target, plate solving, polar
+alignment by solving, automatic guiding and autofocus. Camera frames never go through the Drive; guide pulses, solve
+syncs and centring moves are ordinary LX200 commands to it. Words you may not know: [Glossary](Glossary).
+
+Where it is on the phone: the **Camera** page has the view, the Framing card, the imaging session, the last stack and
+guiding. **Settings > Camera** holds the Frame presets (and Create dark frames), the guide calibrations and the guide
+settings. Plate solving and polar alignment are on Adjust's **Align** tab (Solve and sync here, the automatic run and
+the Camera and focus settings), autofocus on the Camera page, on Adjust > Step > Focus and as the run's first stage. Point centres the
+target after a GoTo ([Link and Phone Guide](Link-and-Phone-Guide#point)). The saved images are on the **Images** page
+([Images and Sessions](Images-and-Sessions)).
 
 ## Contents
 
-- [Live view and captures](#live-view-and-captures)
+- [The view: Frame and Live](#the-view-frame-and-live)
+- [Framing](#framing)
 - [Telescope and optics](#telescope-and-optics)
 - [Imaging sessions](#imaging-sessions)
 - [Dark frames](#dark-frames)
@@ -16,42 +24,134 @@ know: [Glossary](Glossary).
 - [Plate solving](#plate-solving)
 - [Polar alignment by solving](#polar-alignment-by-solving)
 - [Autoguiding](#autoguiding)
+  - [Polar correction from the guide drift](#polar-correction-from-the-guide-drift)
 - [Autofocus](#autofocus)
 - [Limits of this camera](#limits-of-this-camera)
 
-## Live view and captures
+## The view: Frame and Live
 
-![Live view and controls](images/web-camera-controls.png)
+| Frame view | Frame settings | Live video settings |
+| --- | --- | --- |
+| ![Camera page, Frame view](images/web-04-camera-00.png) | ![Frame settings](images/web-04-camera-01-frame-settings.png) | ![Live video settings](images/web-04-camera-02-live-settings.png) |
+
+At the top of the Camera page: the **Optics** dropdown (the preset in use; finder presets are marked "· finder"), the
+target line ("Target: Orion Nebula (M42)", **Change in Point**), then the picture.
 
 | Field | What it is |
 | --- | --- |
-| Live view | The camera's picture (MJPEG). One viewer at a time: the stream closes when you leave the page. It pauses during an imaging session and while the guider takes its own exposures. |
-| Full frame line | The field of view and pixel scale of the optics preset in use (`1.02° × 0.76° · 1.43″/px`). |
-| **Capture to SD** | Saves one live-view picture to the card as a JPEG (`DCIM/OAE_nnnn.jpg`). **Retry** restarts a stream that dropped. |
+| **Frame** / **Live** | Frame: short RAW exposures one after another on the Link, each stretched so faint targets show (what a session will catch); the default. Live: the camera's video, for the Moon, planets, focusing and rough pointing. At the finder they read **Guide view** / Live. One viewer at a time; leaving the page stops both. |
+| Top left | The field and pixel scale of the preset in use (`1.02° × 0.76° · 1.43″/px`), the zoom, and the target's distance from the centre on every Frame picture (`0.6′ from centre`): the last Centre on target (yours or the one after a GoTo) put the target on its solved frame, and each later frame's stars carry it along, so a nudge, guiding or drift shows at once. Hidden until such a solve, after another GoTo or Sync, with other optics, and on a frame whose stars do not match the solved one (another field, clouds). |
+| Star box (finder, Guide view) | The frame's brightest star in a box with its signal-to-noise ratio beside it (`SNR 23`): a quick check that the guide frames see the star well (guiding follows the whole star field; a low value: give the guide frames more exposure or gain in Settings > Camera). |
+| Bottom left | Camera, size and rate: `OV5640 · 1280×960 · 12 fps` in Live, `OV5640 · RAW · 2 s x8` in Frame. |
+| Tap the picture | Frame at the eyepiece: zoom 1×, 2×, 4× around the centre (focus check). |
+| Cog (top right) | Opens the view settings over the lower part of the screen; the picture stays in view. |
+| Camera button (bottom right) | **Single shot**: an imaging session of one frame with the Imaging session card's choice (Frame preset, Auto or Advanced, and the target), with everything a session does (the settle, guiding, the stack FITS and its colour JPEG). It shows on the session card while it runs and lands in Images like any session, named `..._n1_<time>`. A refusal shows in an alert at the top. Eyepiece only, like the session card. |
+
+**Frame settings** (the cog in Frame):
+
+| Field | What it is |
+| --- | --- |
+| Histogram | How many pixels have each brightness, dark left, bright right. Most of a night picture is sky: one hump near the left. The lines are the black and white points. |
+| **Automatic stretch** | On: the Link places the black and white points for each frame. Off: the **Stretch** slider brightens the picture on the phone (saved images are not changed). |
+| **Frame exposure**, **Frame gain** | Of the Frame loop's exposures (default 2 s at x8). |
+
+**Live video settings** (the cog in Live):
+
+| Field | What it is |
+| --- | --- |
 | **Live view size** | QVGA up to QXGA. Bigger is sharper but slower over WiFi. |
-| **Live view JPEG quality** | 4 to 63; lower is better quality and bigger pictures. |
+| **Live view JPEG quality (lower = better)** | 4 to 63; lower is better quality and bigger pictures. |
 | **Auto exposure**, **Exposure** | Switch auto exposure off for a fixed exposure (needed at night); the slider sets it. |
-| **Auto gain**, **Gain** | The same for the sensor gain; the lowest gain is the cleanest. |
+| **Auto gain**, **Gain** | The same for the sensor gain, a dropdown of x1, x2, x4 and x8 (the OV5640's analog gain stops at x8); the lowest gain is the cleanest. |
 | **Flip vertical**, **Mirror** | Turn the picture upside down / mirror it (a diagonal reverses the view). |
-| Sensor line | Sensor, frame size and frame rate (`OV5640 · 1280×960 · 12 fps`). |
+
+While a session or dark frames run the view is paused and the camera button, Centre on target and the nudges wait. With no
+camera (a ribbon cable, power or a fault) the page shows one **No camera** card instead: what still works (pointing,
+tracking, the catalog, Images, the settings) and **Retry**.
+
+![No camera](images/web-04-camera-11-no-camera.png)
+
+## Framing
+
+![Framing after Centre on target](images/web-04-camera-03-framing.png)
+
+| Field | What it is |
+| --- | --- |
+| **Centre on target** | Takes a frame, plate-solves it, compares it with the GoTo target and moves the mount, up to 3 rounds until the target is within 1′. Needs the star catalog on the card; any STOP ends it. The line under it shows the round, the offset and the result ("Centred: 0.6′ from the target."). |
+| **RA −** / **RA +**, **DEC −** / **DEC +** | Nudge the mount 5″ a tap; hold to repeat. RA + is east, DEC + is north. |
+| **Keep centred** | On by default, only while no session runs: corrects every frame with short guide pulses and solves the frame every 5 minutes for slow drift; a nudge moves the spot it holds. Needs the eyepiece's guide calibration (Settings > Camera); during a session automatic guiding takes over. |
+
+Centre on target moves by a GoTo to the corrected position, never by a Sync, so one bad solve cannot spoil later GoTos.
+Before each move the Link checks that the mount still tracks and nobody moved or stopped it. It stops with a reason:
+3 moves did not get within 1′, the offset grew after a move, more than 3° off (check the home and the sync), the
+solver's own reasons (too few stars, no match).
+
+**Centre after every GoTo** (Settings > Camera, on by default): after any GoTo with the camera behind an eyepiece,
+from the phone, the LCD or Stellarium, the Link centres the target by itself. Not for the Sun, the Moon, the planets or
+a typed position (not in the star catalog), and not without the star catalog or a camera, with the camera on the
+finder or during a session. Point's Arrived card shows it ([Link and Phone Guide](Link-and-Phone-Guide#point)). A GoTo
+from the phone or Stellarium so short that it ends between two of the Link's once-a-second looks at the mount still
+counts; one that short from the LCD does not (the Drive cannot tell it from the LCD's SYNC). A GoTo that ends while a
+Centre on target still runs ends that Centre (it was for the old position) and the automatic one follows.
 
 ## Telescope and optics
 
-The bridge works out the pixel scale and field of view from the telescope, the eyepiece, the Barlow and the camera
+The Link works out the pixel scale and field of view from the telescope, the eyepiece, the Barlow and the camera
 lens. Plate solving starts its search at that scale, guiding converts pixels to arc-seconds with it, and every FITS file
 gets `FOCALLEN`, `XPIXSZ`/`YPIXSZ`, `PIXSCALE`, `TELESCOP` and the eyepiece and Barlow in a comment (Siril and ASTAP read
 them).
+
+A fresh Link has none of this set up: no telescope, eyepieces, Barlows or presets. Until a telescope and a preset in use
+exist the pixel scale is unknown: plate solving and polar alignment refuse to start ("set up the telescope and a preset
+in Settings > Optics first"), FITS files get no optics cards, and guiding runs on its own calibration's scale.
+
+What a setup can show before you buy or set it up: the **imaging calculator** on the project's GitHub Pages site
+(<https://birkanozer.github.io/oafe/calc.html>, also linked at the top of Settings > Optics; it needs internet).
+
+- **Your rig**: telescope; each eyepiece with its own apparent field (and an optional name, so two 10 mm eyepieces
+  with different fields both count); Barlows and reducers ("none" is always in the table); a **camera** profile (the
+  OV5640 module of the Link by default, or Custom: lens, pixel size and count, read noise, throughput, bits, longest
+  frame, binning); the **sky** as a Bortle class 1-9 (with its SQM value) or your own sky brightness value.
+- **Throughput** (the share of the light that becomes signal: optics, colour filter and sensor) is an editable field,
+  25 % for the OV5640: an estimate until a calibrated sky session measures it.
+- **Plan for this date**: the night the counts, the object list and the session planner use, and the start of the
+  year scan. Today by default (**Today** puts it back); any date, past or future; kept until the browser tab closes.
+- Per eyepiece x Barlow it shows the field, the pixel scale, the light kept behind the eyepiece and how many galaxies,
+  nebulae and clusters are within reach on the planned night and over the coming year, **with the Moon**: an object's
+  frames are taken under the Moon's light averaged over the time it is up in the dark, so a full-Moon night reaches
+  fewer objects; the year counts an object on any of 53 weekly nights it fits under that night's Moon. The night line
+  gives the Moon's lit share and the dark hours without it. Then a searchable object list with frame counts for
+  faint / clear / good results (without the Moon), the sky with the Moon on the planned night and the best night of the
+  year for that object.
+- **The coming year**: one row per month with its darkest night (the most dark hours without the Moon, checked every
+  night), the Moon's lit share, the dark hours without the Moon and the most objects the picked eyepiece x Barlow
+  reaches on one of the month's scanned nights. Tap a month to plan that night.
+- **Session planner**: tap an object in the list, set the start time (this device's clock), the frame length (up to
+  the camera's longest, 26 s on the Link) and the frame count. It shows the target's altitude, the Moon's altitude and
+  the sky brightness through the session, the SNR per frame and for the stack, the total time, and marks the frames
+  that are not worth it (target under 30°, twilight, or a Moon that halves what a frame adds). The Moon follows the
+  published model of Krisciunas & Schaefer (1991): its phase, its altitude, its distance from the target and the
+  target's altitude.
+
+All numbers are estimates until a calibrated sky session measures the camera. The explainer page
+(<https://birkanozer.github.io/oafe/explain.html>) says why in plain words, worked out for the eyepiece, Barlow,
+telescope and camera you pick at its top (the same rig as the calculator): surface brightness, pixel scale, field,
+exit pupil, read noise, throughput, gain, darks, how to pick your sky (the Bortle class by eye; later the Link
+measures it from its own frames), the Moon, and why removing sky glow (background extraction,
+also done by the Link's stack) takes away its level and gradient but not its noise, so a bright sky still needs more
+frames. The pages and the GPS location hop work in English, Turkish, German, French and Spanish (the browser's
+language unless you pick one), nothing typed leaves the browser, and from the second visit on they work offline too.
+Object data: OpenNGC by Mattia Verga, CC BY-SA 4.0.
 
 Settings > Optics sets it up in three steps:
 
 | 1. Telescope | 2. Eyepieces and Barlows | 3. Presets |
 | --- | --- | --- |
-| ![Telescope](images/web-settings-optics-1.png) | ![Eyepieces](images/web-settings-optics-2.png) | ![Presets](images/web-settings-optics-3.png) |
+| ![Telescope](images/web-06-settings-04-optics-telescope.png) | ![Eyepieces](images/web-06-settings-05-optics-eyepieces.png) | ![Presets](images/web-06-settings-06-optics-presets.png) |
 
 1. **Telescope**: name (optional, up to 23 characters), **focal length** (100 to 5000 mm, 700 for the stock 76/700)
    and **aperture** (20 to 500 mm), then **Save**. Steps 2 and 3 stay greyed out until a telescope is saved. **New
-   telescope** starts empty (the lists and presets go, the camera settings stay); **Stock kit** brings back the
-   defaults.
+   telescope** starts empty (the lists and presets go, the camera settings stay).
 2. **Eyepieces and Barlows**: add, edit (pencil) or remove eyepieces (focal length 2 to 60 mm, optional apparent field
    20 to 120°; up to 8) and Barlows or reducers (factor 0.2 to 6, up to 6; "none" is always there). Removing one also
    removes the presets that use it.
@@ -59,159 +159,355 @@ Settings > Optics sets it up in three steps:
    a preset (up to 16), with its pixel scale. The list below shows each preset's pixel scale, field and magnification,
    and a ⚠ warning when the exit pupil is wider than the camera lens (about 1.5 mm: light lost, "vignetting likely",
    e.g. the 25 mm) or the eyepiece's field circle is narrower than the frame. **Use** switches to it; the pencil
-   renames it ("Moon", "Deep sky"). With the camera at prime focus the grid is one row: a preset per Barlow.
+   renames it ("Moon", "Deep sky"). With the camera at prime focus the grid is one row: a preset per Barlow. The same
+   eyepiece may be a preset with and without a Barlow (two cells). Each tick or untick waits for the Link's answer: the
+   lists dim and "Saving..." shows meanwhile, a tap with no answer is tried once more, and if the Link still does not
+   answer, "Not saved: no answer from the Link" shows and the grid goes back to what the Link has stored.
 
-![Camera settings](images/web-settings-optics-camera.png)
+![Camera settings](images/web-06-settings-08-optics-camera.png)
 
 **Camera** (below the steps):
 
 | Field | What it is |
 | --- | --- |
 | **Camera** | **Afocal** (the camera looks through the eyepiece with its own lens) or **Prime focus** (the bare sensor at the focus). Each mode keeps its own presets. |
+| **Location in images** | How much of the site stored on the Drive the images carry: **Off** (the default: none), **Fuzzy** (whole degrees, about 100 km), **Latitude only** or **Exact**. It decides the FITS cards `SITELAT` and `SITELONG`, the stacked JPEG's GPS tags and the site lines of session.txt. A shared image would otherwise show where you observe, often at home. Saved at once; images already taken keep what they have. |
 | **Camera lens focal length** | The module's own lens, about 3.6 mm on OV5640 modules (only typical: after a good plate solve, **Use measured** sets it from the measured scale). |
 | **Pixel size** | 1.4 µm on the OV5640. |
 | **Stack JPEG red gain**, **blue gain** | White balance of the stack's colour JPEG only (0 and 0 = automatic). |
 
-The **Optics** chip on the Status page and on the Camera page shows the preset in use with its pixel scale:
+The **Optics** chip on the Status page and the Optics dropdown at the top of the Camera page show the preset in use
+with its pixel scale. Picking another opens a confirm ("Switch to 12.5 mm + 3x? Pixel scale 0.48″/px, plate solving
+and guiding use it.") and only **Switch** changes it.
 
-![Optics on the Camera page](images/web-camera-optics.png)
+![Switching the optics](images/web-01-status-01-ask-optics.png)
 
-Picking another opens a confirm ("Switch to 12.5 mm + 3x? Pixel scale 0.48″/px, plate solving and guiding use it.")
-and only **Switch** changes it. The same confirm comes with every other change of the preset in use (Use in the list,
+The same confirm comes with every other change of the preset in use (Use in the list,
 the camera mode, unticking it, removing its eyepiece or Barlow: the first other preset of the mode takes over, or none,
-and then plate solving searches its whole scale range). While an imaging session, a plate solve or guiding runs, the
-bridge refuses anything that would change the pixel scale (stop it first).
+and then plate solving is refused until a preset is in use). While an imaging session, a plate solve, Centre on target
+or a guide calibration runs, the Link refuses anything that would change the pixel scale or the camera position (stop
+it first).
 
-Defaults: the stock 76/700 kit with 25, 12.5 and 8 mm eyepieces, 2x and 3x Barlows and a 0.5x reducer; presets 25,
-12.5 (in use) and 8 mm without a Barlow; the OV5640 afocal behind the eyepiece through its ~3.6 mm lens: about
-1.43″/px and a 1.02 x 0.76° frame with the 12.5 mm.
+**The finder.** With the camera on the finder (guide scope) instead of an eyepiece, edit a preset (pencil) and tick
+**This preset is the finder**, with the **Finder focal length (mm, 30–2000)**: the finder's focal length replaces the
+telescope's for that preset's pixel scale, the solver and the FITS headers ("finder, 200 mm" in the list). Picking it
+switches the Camera page to the finder layout (Guide view / Live and the Guiding card; the Framing and Imaging session
+cards and the camera button are for the eyepiece) and guiding to the finder's own calibration. A finder preset needs no telescope; **Use measured** is refused on it (correct
+the finder focal length instead).
+
+| Marking the finder | The Camera page at the finder |
+| --- | --- |
+| ![Finder preset](images/web-06-settings-07-optics-finder.png) | ![Finder layout](images/web-04-camera-10-finder.png) |
+
+Defaults: nothing is set up (no telescope, eyepieces, Barlows or presets), only the camera's own values: the OV5640
+afocal behind the eyepiece through its ~3.6 mm lens, 1.4 µm pixels. Lists saved on the Link earlier stay as they are
+after an update. For example a 76/700 telescope with a 12.5 mm eyepiece gives about 1.43″/px and a 1.02 x 0.76° frame.
 
 ## Imaging sessions
 
-| Done, with the stack | Running |
+| Ready | Advanced |
 | --- | --- |
-| ![Session](images/web-camera-session.png) | ![Running](images/web-camera-session-running.png) |
+| ![Session](images/web-04-camera-04-session.png) | ![Advanced](images/web-04-camera-05-session-advanced.png) |
+
+| Auto, metering | Running |
+| --- | --- |
+| ![Metering](images/web-04-camera-06-session-metering.png) | ![Running](images/web-04-camera-07-session-running.png) |
 
 | Field | What it is |
 | --- | --- |
-| **Exposure** | Each frame, 0.01 to 50 s. Longer shows fainter stars, but stars trail if tracking or polar alignment is off. |
-| **Frames** | 1 to 999. They are stacked at the end: more frames, less noise. |
-| **Gain** | x1 to x16. Higher shows fainter stars sooner but adds noise. |
-| **Target name** | Letters, digits and dashes, up to 16; names the session folder. |
-| **Dark** | Makes this session a dark-frame session (cap on), see below. |
-| **Start session** / **Stop** | Stop keeps (and stacks) the frames so far; during stacking it ends the stack (the frames stay). |
-| Progress line | `exposing frame 5 of 12…`, `saving`, `stacking`, `done, 12 of 12 frames, stack below`. |
+| **Frame preset** | An exposure and gain from the Frame presets (Settings > Camera), so a preset normally has its master dark ready; "· no dark yet" marks one without. Then **Auto x2** and **Auto x4**: you pick the gain, the Link picks the exposure (below). |
+| **Shots** | 10 (the default) or 20 frames, stacked at the end. With today's master darks 10 is nearly as good as more; 20 is a little better. The camera button on the picture takes the same choice as a single shot (one frame). |
+| **Dither between frames** | Off by default. On: after every 3rd frame the guider moves the star a few pixels (within ±6 file pixels, never the same place twice), so the sensor's hot pixels land on different sky and the stack's rejection removes them. The frame exposed during each move is dropped, so a session takes about one frame longer per move. Needs guiding (the eyepiece's calibration); session.txt says how many moves were made. Never for dark frames. |
+| Summary line | "Dark ready · about 3 min, 0.1 GB", or that the dark is offered at Start or after the session. |
+| **Start session** / **Cancel** | Cancel keeps (and stacks) the frames so far; during stacking it ends the stack (the frames stay). The mount bar's STOP does not end a session. |
+| **Advanced** | Any **Exposure (s, 0.01–26)**, **Frames (1–999)**, **Gain** (x1, x2, x4 or x8) and **Target name** (letters, digits, -; up to 16; not `NT`, the name of a session with no target), then **Use these**; **Back to presets** returns. The matching dark is offered after the session. |
+| Progress line | `M42: exposing frame 5 of 12…`, `saving`, `stacking`, with a bar and the time left; `Metering: a probe frame picks the exposure…` for Auto. |
 | **Overexposed** warning | More than about 1 % of the last frame at full scale: use a shorter exposure or less gain. |
-| Stack picture | The stretched stack in colour, full size, scaled to the screen. |
-| Files | **Stack JPEG**, **Stack FITS**, **session.txt**, and every **RAW frame**: downloads at full size. |
 
-The bridge takes long RAW exposures with the OV5640 (full driver frame, 8-bit RAW, Bayer BGGR), saves each to the card
-as FITS and stacks them (aligned on the stars) when the last one is in. Live view, captures and autofocus wait while it
-runs.
+The target name comes from the last GoTo (its short id, `M42`, `MOON`); a typed position gives none.
 
-Timing: the first frame comes **60 s after Start** (the sensor settles); then each frame takes one exposure (from about
-10 s up) or 2 x the exposure plus about 5 s to write (9.8 MB at about 2 MB/s) for short ones.
+**Auto.** After the sensor settles (60 s) the Link takes one 5 s probe frame, measures the sky background (the frame's
+median) and picks the exposure that brings it to about 170 of 255, rounded down to 1, 2, 5, 10 or 20 s
+(common exposures, so the default master darks fit). That exposure is **locked for the whole session**, so a dark
+matches it; the card shows it as soon as it is chosen, and session.txt records the probe and the lock. The probe frame
+is not saved, stacked or guided on. An Auto session takes the settle, the probe and two dropped frames longer.
+
+The Link takes long RAW exposures with the OV5640: **2x2 binned ISP RAW**, 1280 x 948 pixels, 8-bit, Bayer GRBG (the sensor
+adds four pixels in hardware and its defect-pixel correction runs first; see [Glossary](Glossary)). It saves each to the card
+as FITS and stacks them (aligned on the stars) when the last one is in. Live view, the camera button and autofocus wait while
+it runs and until its stack is done. Timing: the first frame comes about **2 minutes after Start** (RAW setup, then the 60 s the sensor settles);
+then each frame takes its exposure, because its save and calibration (about 4.7 s with a master dark, 3 s without)
+overlap the next frame; at shorter exposures they set the pace. The stack then takes about 50 s plus 5 s per frame.
+
+**Last stack** (its own card): the last finished session's folder on the card, the stack picture (in colour, full size,
+scaled to the screen) and **Stack JPEG**, **Stack FITS** and **session.txt** under it (downloads at full size). Every
+earlier session, and the frames, are on the Images page.
+
+![Last stack](images/web-04-camera-08-last-stack.png)
 
 ## Dark frames
 
-Tick **Dark**, put the cap on and run a session with the exposure and gain of your lights (10 frames or more). Its stack
-becomes the **master dark** for that exposure and gain (a newer one replaces it). Every later light session with the
-same exposure and gain subtracts it before stacking (hot pixels and the ~67 ADU black level go); session.txt and the
-stack FITS (`HISTORY`) say so. No matching master dark: the stack is made without.
+A **master dark** is the stack of frames taken with the lens cap on at one exposure and gain. Every later light
+session with the same exposure and gain subtracts it before stacking (hot pixels and the black level go);
+session.txt and the stack FITS (`HISTORY`) say so. No matching master dark: the stack is made without. A master matches
+by exposure, gain, mode and temperature step (the name says which, see [Images and Sessions](Images-and-Sessions#master-darks)).
+**Take the darks the same night as the lights, at the same temperature**: a master made at another temperature adds its own
+noise. A new dark run with at least as many frames as the master replaces it.
+
+**Frame presets** (Settings > Camera) is one list of exposure x gain pairs for two things: the session card's Frame
+preset picker and **Create dark frames**, so every preset can have its master dark. Pairs are written seconds x gain,
+such as `10x2, 10x4, 20x4` (up to 24, 0.01 to 26 s, gain 1 to 8), with the **Frames per master dark** (1 to 99,
+default 30). Leave the pairs empty to get the defaults back: 10 and 20 s at x2 and x4. The summary
+line counts them ("4 presets, 3 with a master dark; no dark yet: 20x4").
+
+![Frame presets and dark frames](images/web-06-settings-09-camera.png)
+
+**Create dark frames** makes the master dark of every preset that has none:
+
+1. Put the lens cap on.
+2. Tap **Create dark frames**. The page asks once, "Lens cap on?", and says how many master darks it will make,
+   about how long that takes and how much RAW data it writes to the card. For the default 4 pairs of 30 frames that is
+   about 45 to 50 minutes (an estimate).
+3. The Link runs one dark run per pair, back to back, and the phone may lock meanwhile. Settings > Camera shows
+   `Dark frames: 3 of 4 made…` and the Camera page's session card the pair and frame. Each pair ends in
+   `OAFE/DARKS/<exp>s_x<gain>_b2ispB_notemp.fits`.
+4. **Cancel** stops the run: the master darks finished so far stay, the pair that was running is dropped (a few frames
+   never stand in for a master dark). The same holds for any dark run that ends early on an error.
+
+A preset that already has a master dark is **skipped**. To make one again, delete it in Images (Master darks) and run
+Create dark frames again.
+
+**A light session without a dark.** When you start a Frame preset that has no master dark, the page offers three
+choices (Escape or the mount bar's STOP closes the box without starting anything; the last button, **Skip**, goes
+ahead without a dark): **Make the dark now** (cap on; it makes that one pair, then asks you to take the cap off and
+start the session), **Later** (the session starts; when it ends the page asks you to cap the scope and make the dark)
+or **Skip**. After a complete **Auto** or **Advanced** session the page offers the dark for its exposure and gain
+(lens cap on), unless that master dark exists. A dark made after a session applies to later sessions; **Stack again**
+on that session in [Images](Images-and-Sessions#a-session) applies it to that one too.
+
+Every frame is a 2.4 MB file, so the default list puts about 0.3 GB of dark runs into `OAFE/DARKS/RUNS`, beside the
+masters; the run checks the card has room first. Once a pair's master is made, **Delete RAW** on its run in
+[Images](Images-and-Sessions#dark-runs) frees the space: the master dark stays. A whole run whose stack failed keeps its
+frames: **Stack again** there makes its master (a stopped pair's few frames never do).
 
 ## White balance of the stack JPEG
 
 The stack JPEG is white-balanced from the stack itself (grey world above each colour's black level). The FITS keeps
-the sensor's colours; its header and session.txt record the gains. Settings > Optics > Camera can fix the red and blue
+the sensor's colours; session.txt records the gains. Settings > Optics > Camera can fix the red and blue
 gains instead (0 and 0 = automatic).
 
 ## Files on the card
 
-`<id>` is `YYYYMMDD-HHMMSS_<target>_<exp>s_x<count>` (phone UTC time), or `S0001_<target>_...` without a time.
+All of these can be viewed, downloaded and deleted on the Images page: [Images and Sessions](Images-and-Sessions).
+Every name is in UTC; a night starts at 10:00 local solar time at the Drive's site and is named by the local date of
+the evening (noon to noon UTC until a site is set on the Drive), so a session after midnight stays in its evening's folder. A session's folder is named `<target>_<exposure>s_x<gain>_n<count>_<start>`: `x` is always the
+gain, `n` the frame count, the start the full UTC time `yyyymmddhhmmss`. With no target the target part is `NT` (so a
+target cannot be called NT); an **Auto** session writes `auto` before its exposure (`UMA_auto20s_x2_n10_...`: the one
+the metering chose). Without a clock (no phone time and no internet time on the Link) the folder is `NODATE` and the
+start is a number (`S0001`). Every file in the folder carries the folder's name; frames are numbered 001 to 999. A
+single shot (the camera button) is a session of one frame: `M42_20s_x2_n1_20261205213012`, its frame, stack and text in
+`RAWS` and its JPEG in `STACKED` as for any session; there is no separate shots folder.
 
 ```
-OAFE/RAW/<id>/<id>_0001.fits ...   RAW frames (16-bit FITS, BAYERPAT BGGR), Siril / DeepSkyStacker ready
-OAFE/RAW/<id>/session.txt          settings, sensor registers, per-frame light level and stats, alignment, noise check
-OAFE/STACK/<id>_stack.fits         the mean (32-bit float, 0..1), still Bayer: debayer BGGR in Siril
-OAFE/STACK/<id>_stack.jpg          the stack in colour, full 2556x1920 (bilinear demosaic, stretched)
-OAFE/DARK/<exp>s_g<gain>_dark.fits master dark (32-bit float), the stack of a Dark session
-DCIM/OAE_nnnn.jpg                  Capture to SD pictures
+OAFE/NIGHTS/2026-12-05/STACKED/M42_20s_x2_n20_20261205213000.jpg   the stack in colour, full 1280x948 (bilinear
+                                                            demosaic, stretched); STACKED holds only these
+OAFE/NIGHTS/2026-12-05/RAWS/M42_20s_x2_n20_20261205213000/          named as its JPEG
+    M42_20s_x2_n20_20261205213000_001.fits ...   RAW frames (16-bit FITS, BAYERPAT GRBG), Siril / DeepSkyStacker ready
+    M42_20s_x2_n20_20261205213000.fits           the mean (32-bit float, 0..1), still Bayer: debayer GRBG in Siril
+    M42_20s_x2_n20_20261205213000.txt            everything about the session: mode, exposure, gain, frames, times (UTC),
+                     mount position, optics, the dark used, the per-frame light level and stats, alignment, noise check,
+                     the result
+OAFE/DARKS/20s_x2_b2ispB_notemp.fits (+ .txt)               master darks, shared by every night
+OAFE/DARKS/RUNS/DARK_20s_x2_n20_20261206023000/            a dark run's frames, text and preview JPEG, named the same way
 ```
+
+A card from an older Link (`OAFE/RAW`, `OAFE/STACK`, a night's `SESSIONS`, ...) is not moved into this layout: the
+Images page offers Format or Use anyway, and the Link writes nothing to the card until you choose
+([A card from an older layout or another tool](Images-and-Sessions#a-card-from-an-older-layout-or-another-tool)).
 
 ## Plate solving
 
-![Plate solve](images/web-camera-solve.png)
+| Automatic alignment, done | Camera and focus settings |
+| --- | --- |
+| ![Plate solve](images/web-03-adjust-06-align-done.png) | ![Camera and focus settings](images/web-03-adjust-08-align-camera.png) |
 
-The bridge finds where the telescope really points by matching a short RAW exposure against the star catalog on the
-card (`OAFE/CATALOG/stars.bin`, [Star Catalog](Star-Catalog)), near the mount's position (5° around it by default).
+The Link finds where the telescope really points by matching a short RAW exposure against the star catalog on the card
+(`OAFE/CATALOG/stars.bin`, [Star Catalog](Star-Catalog)), near the mount's position. A plain solve needs no polar
+alignment: Adjust > Align > **Solve and sync here** takes the picture, solves it and syncs the Drive to the solved position
+(nothing moves). The result shows **RA**, **Dec** (of date), **Rotation** (camera angle, "mirrored" when flipped),
+**Scale** (″/px), **Fit error** (″) and the exposure used.
+
+**Camera and focus settings** (closed, at the bottom of Adjust > Align):
 
 | Field | What it is |
 | --- | --- |
-| **Exposure**, **Gain** | Of the solve picture: 2 to 4 s at gain 8 is a good start. |
-| **Solve** | Takes the picture and solves it (about 3 x the exposure, then the search: a few seconds once a first solve has stored the scale, longer the first time). Nothing moves. |
-| **Sync** | Tells the Robin it points at the solved position. |
-| **Solve + GoTo again** | Reads the Robin's target, solves, syncs and goes to the target again, so it lands closer. |
-| **Use measured** | After a solve whose scale differs from the preset's: sets the camera lens focal length from the measured scale. |
-| Result | **RA**, **Dec** (of date), **Rotation** (camera angle, "mirrored" when flipped), **Scale** (″/px), **Fit error** (″), **Off from the mount** (RA and Dec, arc-minutes), and the Sync state. |
+| **Exposure**, **Gain** | Of the solve pictures. Empty = **Auto**: the Link starts from the last auto picture (first 2 s at ×8) and takes up to 4 pictures: it doubles the exposure (up to 10 s, then the gain up to ×8) while fewer than 15 stars show, and halves it while more than 1 % of the pixels clip (never back above half of one that clipped). The picture with the most stars is solved. A typed value is used as it is. |
+| **Search radius** | How far around the mount's position the solver looks, 0.5 to 10° (default 5°). Wider finds a mount that is far off, but takes longer. |
+| **Focus range (steps)**, **Focus step** | Of the autofocus sweep, in focuser steps. Empty = **Auto**: the step is two critical focus zones at the telescope's focal ratio (4.88 × 0.55 µm × N², with N = focal length × Barlow / aperture of the preset in use) in focuser steps (Focus card, steps per mm), 15 positions; with no telescope set up, 200 steps over 2000. |
+| **Use measured** | After a solve whose scale differs from the preset's by 1 to 30 %: sets the camera lens focal length from the measured scale. |
 
 A solve needs about **8 or more stars** in the frame. Tycho-2 has only 14 to 17 stars down to magnitude 12 in the ~1°
-field near the galactic poles, so pick a field with brighter stars (or the Milky Way) and a longer exposure if it says
-"too few stars". Switch the optics preset when you change the eyepiece or Barlow.
+field near the galactic poles, so pick a field with brighter stars (or the Milky Way) if it says "too few stars". Switch
+the optics preset when you change the eyepiece or Barlow; Adjust > Align says which one suits the solver.
 
 ## Polar alignment by solving
 
-![Polar alignment](images/web-camera-polar.png)
+| Automatic alignment, running | Not ready yet |
+| --- | --- |
+| ![Automatic alignment](images/web-03-adjust-05-align-running.png) | ![Readiness](images/web-03-adjust-04-align-ready.png) |
 
-1. Point roughly at the pole region (any field with stars works), set the **RA turn** (default 60°, a bigger turn is
-   more accurate) and **Start**.
-2. The bridge solves, turns RA, solves again and shows **"Raise/Lower ALT by x′"** and **"Turn AZ left/right by y′"**
-   (as seen from behind the mount, facing the pole). If the turn would pass the RA limit it turns the other way, or says
-   so (then GoTo nearer home first).
-3. Turn the knobs (or **Correct ALT**, which moves the ALT motor by the error, once per result), then **Solve again**.
-   Repeat until both are a few arc-minutes.
+Adjust > **Align** does the polar alignment and the true home in one run. Set the rig up roughly at the OAE marks and
+press **Set home for all** first (under the tabs).
 
-Do not move DEC in between. The site and the phone's time are needed. Refraction is not counted (about 1′ at 40°).
+- **Readiness row**: clock, site, home (all set since power-up), stars (`stars.bin` on the card), camera and tracking.
+  A crossed item says what to do, with one tap where one tap fixes it (the phone's clock, the site stored on the Drive,
+  Start tracking). The button stays locked until all are ticked. The run never turns tracking on by itself, so a STOP
+  in between is never undone.
+- **Optics advice**: from Settings > Optics the preset whose field suits the solver best (about 1° across, 0.7 to 3″
+  per pixel), e.g. "Put in the focuser: 12.5 mm eyepiece, no Barlow · 1.02° · 1.4″/px", with a button to make it the
+  one in use; if none fits it says why (fields too narrow or too wide, no telescope or preset).
+- **Start automatic alignment**, then each stage with its value:
+
+| Stage | What happens |
+| --- | --- |
+| **Autofocus** | The autofocus sweep (Auto range and step, see above). With no star in the centre crop, a flat curve or a clipped star the focus stays as it was and the run goes on ("kept as it was"); focus not on the Link: skipped. |
+| **Solve at home** | A solve where the mount stands (home: the pole region). |
+| **Turn RA, solve again** | RA turns 60° (the other way if that would pass the RA limit), another solve: the RA axis from the two. |
+| **Polar error** | The first measured error, total and ALT / AZ. |
+| **Correct ALT/AZ** | The ALT and AZ motors move by the error and it solves again, round after round, until both are under 3′ (at most 5 rounds; the AZ/ALT limits apply). |
+| **Set the true home** | Go home, DEC 20° off the pole, a solve there, then the Drive's Set home from solve (`:XHS`): the home counters move by the solved offset ("RA +0.12° · DEC −0.03°"), so the RA limits and the meridian flip count from the true home. Northern sites only (skipped at southern sites). If the Drive refuses the solve's home, the run ends there, DEC 20° off the pole (Go home from Adjust). |
+| **Back to home** | Go home; the mount tracks there. |
+
+Every mount move is the Link's own. **Any STOP ends the run** (the mount bar, which shows STOP for the whole run, the
+LCD's STOP, Stellarium), and so does a client moving the mount meanwhile, also between autofocus and the first solve;
+a move going is halted. Before each of its moves (the RA turn, both Go homes, the DEC turn) and before setting home the
+Link checks that the mount still tracks: a STOP on the LCD (which the Link sees as tracking off) ends the run there
+("the mount stopped tracking"). Locking the phone,
+switching apps or closing the page ends it too (tapping another page does not; STOP is docked on every page): the page stops the jobs when it is hidden, and the Link stops a run whose own phone has
+not read its status for 15 s (another phone watching does not keep it going); the move going halts at once. A failure names its stage and why ("Stopped at Set the true home: ..."); nothing moves after it.
+Errors it may name besides the solve's own: **5 rounds did not bring both under 3′** (finish by hand; gear backlash on
+ALT/AZ is the usual cause), **the error grew after a correction** (a motor may turn the wrong way: the AZ direction is
+not yet checked under the sky, tell us, it is one constant in the Link), **the ALT/AZ correction would pass the mount's
+limit** (Settings > Motors > AZ / ALT > Limit), the Set home from solve refusals, the ALT or AZ motor is not fitted or
+its driver failed.
+
+| Failed stage |
+| --- |
+| ![Failed](images/web-03-adjust-07-align-failed.png) |
+
+**Test on a bright star** (after a good run): goes to the best bright star that is up now, solves there and shows how far
+off the GoTo landed; **Solve and sync here** then takes the rest out.
+
+Refraction is counted: each solve is lifted to where the camera really points (the air raises what it sees, about
+1′ at 40° altitude and 4′ at 14°), and the axis is aimed at the refracted pole, about 1′ above the true one at 40°
+latitude, where the sky near the pole appears to turn. Correct ALT/AZ, the true home stage and the drift correction below are
+tested on the host and in the page mock only so far, not under the sky.
 
 ## Autoguiding
 
-![Autoguiding](images/web-camera-guide.png)
+| Guiding card | Guide settings (Settings > Camera) |
+| --- | --- |
+| ![Autoguiding](images/web-04-camera-09-guiding.png) | ![Guide settings](images/web-06-settings-10-camera-guiding.png) |
+
+Guiding keeps a star on the same pixel with small RA and DEC pulses. It has **no Start button**: with **Guide
+automatically** on (the default) the Link guides by itself, also with no phone connected:
+
+- **Eyepiece**: during every imaging session, from the session's frames (one correction per frame). Between sessions
+  Keep centred does that job from the Frame view's frames.
+- **Finder**: whenever the mount tracks, from short exposures of its own (the middle 1280 x 960 pixels of the sensor at
+  full resolution, so a frame comes every exposure). It gives way to Live view, plate solves,
+  autofocus and updates, and comes back after them.
+
+Every move (a GoTo, Centre on target, a nudge, a jog, a move on the LCD) **pauses** it; it comes back by itself once
+the mount has settled (**Settle after a move**, 5 s by default). **STOP**, park, home and tracking off **stop** it
+until tracking is started again. A calibration made with an earlier Link is the eyepiece's after the update and guides
+every session; turn Guide automatically off if you do not want that.
+
+The **Guiding** card on the Camera page:
 
 | Field | What it is |
 | --- | --- |
-| **Guide from** | **short exposures** (the guider's own; no live view meanwhile) or **imaging session frames** (one correction per frame). |
-| **Exposure** | Of the calibration and the short exposures, 0.1 to 10 s (default 2 s). |
-| **Calibrate** | Sends guide pulses (`:Mg`) in RA and DEC and measures how the star field moves (about 6 pulses, a minute): the camera angle, the px/s of each axis, a DEC backlash and the scale. |
-| **Start guiding** / **Stop guiding** | Starts correcting what drifts. Calibrate first. |
-| **Use as DEC backlash** | Stores the DEC backlash the calibration measured in the Robin's DEC Backlash setting (GoTos and jogs). It measures at most one 5 s pulse (about 38″ or 20 DEC steps on the stock gearing); a larger one shows as "over n steps": measure it by hand. |
-| Status line | `Guiding on imaging session frames: offset 0.4 / -0.3 px, pulses RA 120 ms, DEC 0 ms, 9 stars.` |
+| **Guide automatically** | On: guiding runs by itself as above. Off: no guiding. The same switch is in Settings > Camera. |
+| **State** | What it does and why: `Guiding: 9 stars, last pulses RA 120 ms, DEC 0 ms`, `Paused: settling after a move`, `Waiting: after STOP, until tracking starts again`, `Waiting: starts with the next session`, `Paused: Live video uses the camera`, `Stopped: star lost (back after the next move or STOP)`, or no calibration for this camera position. |
+| **Calibration** | The calibration of the camera position in use (date, pixel scale), or none; "the camera turned since: calibrate again" when a plate solve shows the camera turned by more than 10° since the calibration. |
 | **RMS** | The typical wobble of the star in arc-seconds, RA, DEC and total. Smaller is better. |
-| Graph | The star's offset over the last 60 frames: solid RA, dashed DEC, with the full scale. |
-| **Guide settings**: RA / DEC aggressiveness | How much of the error is corrected each time, 0 to 1 (default 0.7). |
-| **Min move (px)** | Offsets smaller than this are ignored, so the mount does not chase noise (default 0.2). |
-| **Max pulse (ms)** | The longest single correction, 20 to 9999 ms (default 2000). |
-| **DEC corrections** | Both directions, north only or south only (one direction can help with DEC backlash). |
+| Graph | The star's offset over the last 60 frames: solid RA, dashed DEC, with time marks (−3, −2, −1 min, now) from the measured frame spacing. |
+| **Correct the polar error from the guide drift** | Opt-in, off by default (below). |
 
-Calibrate near the declination you will image (the RA rate changes with cos dec) and again after turning the camera.
+**One calibration per camera position.** The eyepiece and the finder each keep their own calibration on the Link, made
+at the pixel scale of the preset in use then. Switching to another preset of the same position rescales it; a preset
+30 % or more off asks for a new one ("the optics changed too much since the calibration").
+
+**Settings > Camera > Guiding:**
+
+| Field | What it is |
+| --- | --- |
+| Eyepiece, Finder rows | Each position's calibration ("calibrated 2026-12-06 · 1.43″/px" or "not calibrated") with its own **Calibrate**, enabled only while the camera sits there (picked in Optics). |
+| **Calibrate** | Sends guide pulses (`:Mg`) in RA and DEC and measures how the star field moves (about 6 pulses, a minute or two): the camera angle, the px/s of each axis, a DEC backlash and the scale. On a star field with tracking on. |
+| **Use as DEC backlash** | Stores the DEC backlash the calibration measured in the Drive's DEC Backlash setting (GoTos and jogs). It measures up to about 10 s of pulse (about 75″ or 40 DEC steps on the stock gearing); a larger one shows as "over n steps": measure it by hand. |
+| **Guide automatically**, **Centre after every GoTo** | As above and in [Framing](#framing). |
+| **Guide exposure (s, 0.1–10)**, **Guide gain** | Of the calibration and the finder's own exposures (default 2 s at ×8). |
+| RA / DEC aggressiveness | How much of the error is corrected each time, 0 to 1 (default 0.7). |
+| **Min move (px)** | Offsets smaller than this are ignored, so the mount does not chase noise. |
+| **Max pulse (ms, 20–9999)** | The longest single correction (default 2000). |
+| **DEC corrections** | Both directions, north only or south only (one direction can help with DEC backlash). |
+| **Settle after a move (s, 2–120)** | How long guiding waits after a GoTo, centring, nudge or jog (default 5). |
+
+The RA rate changes with cos dec: the Link rescales the calibration from the mount's DEC when it was made to the DEC
+now (as if both were at most 60°; it reads the DEC from the Drive). Calibrate again after turning the camera: the first
+plate solve after a calibration notes the camera's angle, and a later solve that finds it turned by more than 10°
+(or upside down) shows "the camera turned since: calibrate again" on the Guiding card and on that position's row here. The longer first South pulse of a
+calibration (10 s) measures a DEC backlash of up to about 10 s.
 Each DEC correction that reverses direction starts with the measured backlash extra (at most the max pulse).
-**Any STOP, GoTo, park, home, jog or tracking off ends guiding**, from the phone, Stellarium or the LCD.
+
+### Polar correction from the guide drift
+
+With **Correct the polar error from the guide drift** ticked (stored on the Link, off by default), the Link watches the
+slow DEC drift that the guider keeps cancelling while it guides (from the session's frames or its own), over windows of
+5 minutes and at least 20 frames. When the drift is clear (3 sigma, at least 1′ of implied error) it moves ALT and AZ a
+little **between frames**, never during one: the guider then re-centres the star with ordinary pulses and goes on. The
+line under it shows what it does ("measuring the drift (14 frames, 4 min)", "moving ALT/AZ"), how many corrections were
+made and how much of the 20′ is used.
+
+Limits:
+
+- **RA/DEC guiding fixes short-term errors**: periodic error, gear slop, wind. **ALT/AZ fixes the polar error**, which
+  causes the slow DEC drift and field rotation.
+- At most 2′ a correction (less at fine image scales, so the guider still finds the star) and **20′ until the Link
+  restarts**.
+- **Field rotation already in the frames is not undone**; the stack aligns it out.
+- It needs the ALT and AZ motors and the Drive's date and time (the hour angle comes from the Drive's clock and RA: sync
+  or home the mount first).
+- It turns itself off for the rest of the guiding run when the first window after a correction drifted more the same way
+  ("the error grew after a correction"), when a motor is missing, or without the Drive's clock or site. A correction
+  that does not end within 150 s halts the motors (tracking off) and ends guiding and the session.
+- Not yet tested under the sky; session.txt records each correction.
 
 ## Autofocus
 
-On the Adjust page's Focus tab ([Bridge and Phone Guide](Bridge-and-Phone-Guide#adjust)):
+On the Camera page (eyepiece, under Framing) and on the Adjust page's Focus tab
+([Link and Phone Guide](Link-and-Phone-Guide#adjust)), the same card, shown when the focuser is on the Link. From the
+Camera page the view switches to Live for the run, so the star sharpening is seen; Frame waits until it ends.
 
-![Autofocus](images/web-adjust-focus.png)
+| On Adjust > Focus | On the Camera page |
+| --- | --- |
+| ![Autofocus](images/web-03-adjust-01-focus.png) | ![Autofocus on the Camera page](images/web-04-camera-12-autofocus.png) |
 
-1. Point at a bright star near the centre of the frame. Set the camera to manual exposure and gain (auto exposure
-   drifts during the sweep).
-2. **Range** (default 2000 steps) and **Step** (default 200): 5 to 41 positions in the sweep. Start with a range wide
-   enough to pass through focus.
+1. Point at a bright star near the centre of the frame. Set the camera to manual exposure and gain (Camera page,
+   Live, the cog: auto exposure drifts during the sweep).
+2. The range and step come from Adjust > Align > Camera and focus settings (**Focus range (steps)**, **Focus step**;
+   empty = Auto, from the telescope's focal ratio). Start with a range wide enough to pass through focus.
 3. **Start**. The focuser sweeps while the camera measures how sharp the star is, then goes to the sharpest position.
-   The curve shows the sharpness per position; the dashed line is the best. Bridge updates wait while it runs.
+   The curve shows the sharpness per position; the dashed line is the best. Link updates wait while it runs.
 
 Errors it may name: no star found, star saturated (shorter exposure or less gain), no minimum in the range (widen it),
-interrupted, focus off on the bridge.
+interrupted, focus off on the Link.
+
+The automatic alignment ([above](#polar-alignment-by-solving)) runs the autofocus as its first stage, with the range and
+step from Adjust > Align > Camera and focus settings (Auto: from the telescope's focal ratio). A run started with a
+lease (Adjust > Align's) stops when its status is not read for 15 s (the phone locked, the app switched away or the page closed).
 
 ## Limits of this camera
 
-The OV5640 on this board gives 2556 x 1920 of the sensor's 2592 x 1944 pixels and 8 of its 10 bits in RAW. Exposures
-go up to 50 s. The live view is MJPEG at up to QXGA.
+The OV5640 on this board gives 1280 x 948 pixels in sessions (the sensor's 2x2 hardware binning, ISP RAW) and 8 of its
+10 bits in RAW. Exposures go up to 26 s (26.8 s is the most the sensor takes at its current clock). The live view is MJPEG at up to QXGA.

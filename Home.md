@@ -7,24 +7,26 @@ OAFE is firmware and a phone page that run an **OpenAstroExplorer (OAE)** mount 
 **ESP32-S3 camera** on the telescope that links the board to your phone over WiFi. Point, GoTo, align, plate-solve,
 guide and take stacked images from a phone, or from the board's own small screen, with no internet in the field.
 
-![Phone page, Status](images/web-status.png) ![LCD, Status](images/lcd-status-tracking.png)
+![Phone page, Status](images/web-01-status-00.png) ![LCD, Status](images/lcd-02-status-00-tracking.png)
 
 ## Start here
 
 1. [Hardware](Hardware): parts, wiring and the safety rules (the link cable carries 15 V and is **not USB**).
-2. Install: the [Installer](Installer) (one command on Windows, macOS and Linux) or the
+2. Install: the [Installer](Installer) (one command on Windows and native Linux; macOS not tested) or the
    [Manual Installation](Manual-Installation).
 3. [Onboarding](Onboarding): first power-up to the first GoTo and the first photo, and the first-night checklist.
 
 ## Using it
 
-- [Robin LCD Guide](Robin-LCD-Guide): every screen of the onboard LCD.
-- [Bridge and Phone Guide](Bridge-and-Phone-Guide): WiFi, every page and box of the phone page, Stellarium.
-- [Camera and Imaging](Camera-and-Imaging): live view, optics presets, sessions, darks, plate solving, polar
-  alignment, guiding, autofocus.
-- [Star Catalog](Star-Catalog): the plate-solving catalog on the SD card.
+- [Drive LCD Guide](Drive-LCD-Guide): every screen of the onboard LCD.
+- [Link and Phone Guide](Link-and-Phone-Guide): WiFi, every page and box of the phone page, Stellarium.
+- [Images and Sessions](Images-and-Sessions): the Images page and the Link's SD card by night: view, download, delete.
+- [Camera and Imaging](Camera-and-Imaging): the Frame and Live views, Centre on target, optics presets, sessions,
+  darks, plate solving, polar alignment, automatic guiding, autofocus.
+- [Star Catalog](Star-Catalog): the plate-solving catalog, the Tycho IDs and the object catalog on the SD card.
 - [Field Reference](Field-Reference): every field and setting, its meaning, unit, range and default.
-- [Updates](Updates): signed bridge updates from the phone, Robin updates, releases.
+- [Updates](Updates): signed Link updates from the phone, Drive updates, channels, releases.
+- [Advanced Usage](Advanced-Usage): the Link's USB console with the link cable connected (read its power warning first).
 - [Troubleshooting](Troubleshooting) and [FAQ](FAQ).
 - [Glossary](Glossary): dark frame, backlash, plate solving, guiding, polar alignment, gain, FITS, LX200...
 

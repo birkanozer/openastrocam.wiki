@@ -1,6 +1,6 @@
-# Drive LCD Guide
+# Motus LCD Guide
 
-OAFE Drive, the mount controller firmware, draws its own screens on the stock Ender-3 LCD. The LCD (128x64 pixels, a knob with a click, a buzzer) runs the mount with no phone at all: tracking,
+OAC Motus (the mount controller) draws its own screens on the stock Ender-3 LCD. The LCD (128x64 pixels, a knob with a click, a buzzer) runs the mount with no phone at all: tracking,
 GoTo by coordinates, step moves on every axis, homing, the clock and site, and every setting stored on the board. The
 pictures below are the real screens, drawn by the firmware's own UI code (`tools/lcd_render`), in English.
 
@@ -37,14 +37,14 @@ The bottom line of every screen says what a click and a hold do there (`click: m
   footer then shows `click: STOP`.
 - Turning the knob does nothing during motion, except on the Adjust screen.
 - **Point and Track here stay locked** until the date and time, the site and home are all set since the board booted
-  (the Drive has no clock battery and keeps no home). The menu tags them with the first one missing: `(time)`, `(site)`
+  (Motus has no clock battery and keeps no home). The menu tags them with the first one missing: `(time)`, `(site)`
   or `(home)`.
 - **GoTo refuses** targets below the minimum altitude or within 15° of the Sun. GoTos from the phone and Stellarium get
   the same checks. A GoTo always takes the side of the meridian flip that keeps RA within the ring end (Settings >
   Motors > RA Ring end); with a ring end under 6 h a target neither side reaches does not start: error beep and
   "Past the limit" (the phone: "Invalid target").
 - **The LCD has priority.** While a move you started here runs (a GoTo, Go home, an Adjust step move or the driver
-  check), the phone, Stellarium and the Link's own runs cannot start or steer motion: the phone shows "The mount's LCD is
+  check), the phone, Stellarium and runs from OAC Iris (the camera module) cannot start or steer motion: the phone shows "The mount's LCD is
   in use" and a GoTo from it answers `1LCD in use`. A phone STOP and every other STOP still work: a phone STOP stops the mount and ends
   the priority. The phone's direction pad does nothing during an LCD move. The priority ends when the move ends or at a
   STOP (the LCD's or the phone's). Tracking and the Focus page are not moves here.
@@ -74,14 +74,14 @@ During a GoTo the LST line shows the target instead (`> 18:36:56 +38°47'`); whi
 | ![Idle](images/lcd-02-status-01-idle.png) | ![GoTo](images/lcd-02-status-02-goto.png) | ![No clock](images/lcd-02-status-03-no-clock.png) | ![Low](images/lcd-02-status-07-low.png) |
 
 - **SET DATE & TIME** (or SET DATE, SET TIME): the board has no clock since it booted. Click the bar to go straight to
-  the date editor, then the time editor. The phone sets the clock by itself when it connects, and so does the Link when
-  it is on a hotspot with internet (a few seconds after **Connecting to Link**).
+  the date editor, then the time editor. The phone sets the clock by itself when it connects, and so does Iris when
+  it is on a hotspot with internet (a few seconds after **Connecting to Iris**).
 - **SET SITE**: the site was not sent since power-up (the stored one loads but does not count). Click the bar: the
   latitude editor opens on the stored value with the cursor on N/S, click once, then the longitude the same way; both
   are applied together. On a board that never stored a site (it loads the firmware's 45N/100E default) both editors
   open on their first field instead: type the real site field by field. Hold goes back to change a field; on the latitude's first field it opens the menu without
   applying anything. The phone's Use phone location or Use typed site does it too.
-- **SET HOME**: home is not set on every axis since power-up (with the Link connected Focus counts too). Click the bar to
+- **SET HOME**: home is not set on every axis since power-up (with Iris connected Focus counts too). Click the bar to
   open Adjust: line the mount up with the OAE marks, then Set home in the options.
 - The bars come in this order: a fault, `REBOOTED - SET TIME`, `SET DATE & TIME`, `SET SITE`, `SET HOME`, then
   `BELOW MIN ALT` and `NOT SAVED YET`.
@@ -153,17 +153,17 @@ hold goes back. RA and Dec are **of date (JNow)**, as the phone shows them.
 | Header right | The selected axis. |
 | `Pos 1234` | The axis position in motor steps from its home. RA counts + east (the direction RA increases, as the phone's RA +), so it rises while RA + turns. |
 | `Step 2'` | One knob detent moves the axis this far: an angle (`5"`, `2'`, `1°`), Focus in mm of drawtube (`0.5 mm`). |
-| `RA DEC AZ ALT FOCUS ≡` | The axes in use, then the options cell `≡`; the selected one inverted. AZ and ALT show only when configured, FOCUS only while the Link reports its focus motor (or the Drive drives its own). |
+| `RA DEC AZ ALT FOCUS ≡` | The axes in use, then the options cell `≡`; the selected one inverted. AZ and ALT show only when configured, FOCUS only while Iris reports its focus motor (or Motus drives its own). |
 
 **Turn** moves the selected axis by one step size per detent (the mount must not be busy with a GoTo, park or home). RA
 and DEC moves of 2' or less run at the fine microstepping (the tracking / guide microsteps), so even 5" is a real move
-(about 40 steps instead of 1). Focus sizes in mm use the Link's focus settings (phone: Adjust > Focus > Advanced; 819.2
+(about 40 steps instead of 1). Focus sizes in mm use Iris's focus settings (phone: Adjust > Focus > Advanced; 819.2
 half steps per mm until set). An RA step that would pass the RA ring end (Settings > Motors > RA Ring end) does not move (error beep); a step back inside
 always does. An AZ or ALT step whose target would pass that axis's **Limit** (Settings > Motors > AZ / ALT, default 5° each
 way from home) does not move either: error beep and "Past the limit" in the footer; a step back toward home always moves.
 **Click** picks the next axis; after the last axis comes the options cell `≡` (the footer then reads
 `click:open hold:menu`): it lists what the options hold, and a click opens them. **Hold** goes back to the menu. A click
-while a step move runs stops it and stays on Adjust. If the Link goes quiet while FOCUS is selected, the selection moves
+while a step move runs stops it and stays on Adjust. If Iris goes quiet while FOCUS is selected, the selection moves
 to `≡` (a turn moves nothing there).
 
 | ALT selected | Options cell |
@@ -181,7 +181,7 @@ to `≡` (a turn moves nothing there).
 | **Axis: RA** | The axis the rows below act on; starts on the axis you last moved. Click picks the next one. |
 | **Step** | Step size of that axis per detent. RA and DEC: 5" 30" 2' 10' 1° 10°; AZ and ALT: 1" 10" 1' 10' 1° 2°; Focus: 0.1 0.5 1 2 5 mm. Default the third one (RA/DEC 2', AZ/ALT 1', Focus 1 mm). |
 | **Set RA home** (the Axis row's axis) | That axis's position now becomes its home (zero). Only while idle; asks first. |
-| **Set home all** | Every axis's position now becomes home. Home counts until the power goes off: set it again after every power-up (Track here, Point and Go home wait for it). AZ and ALT keep their counters meanwhile (their limits count from the last home); the Link's focus keeps its zero (set only by Set Focus home, or by the phone's Set zero). |
+| **Set home all** | Every axis's position now becomes home. Home counts until the power goes off: set it again after every power-up (Track here, Point and Go home wait for it). AZ and ALT keep their counters meanwhile (their limits count from the last home); Iris's focus keeps its zero (set only by Set Focus home, or by the phone's Set zero). |
 | **Go home** | Moves every axis back to home. Locked until home is set on every axis since power-up (no clock or site needed). |
 | **Back** | Back to Adjust. |
 
@@ -202,15 +202,15 @@ Use Adjust to line the mount up with the OAE marks, then set home. It works befo
 | **Min alt** | -10 to 30°, default 0° | GoTos below this altitude are refused; tracking below it shows BELOW MIN ALT. Click opens an editor. |
 | **Beep** | On, Off | Click ticks. Safety beeps (fault, arrival, low) always sound. |
 | **Supply** | Auto, 12, 15, 20, 24 V | The motor supply: sets the TMC2209 starting values and caps slew speed (70 % on 12 V, 87.5 % on 15 V). The row shows the applied and measured voltage (`Auto 15 15.1`). See [Supply Sense](Supply-Sense). |
-| **Network** | | What the OAFE Link (ESP32) reports; Own WiFi; the saved networks (join one). |
+| **Network** | | What Iris (ESP32) reports; Own WiFi; the saved networks (join one). |
 | **Drivers** | | Checks the four TMC2209 drivers. |
 | **Motors** | | Currents, speeds, steps, backlash and the software limits per motor (RA: limit L / R, track limit, ring end in hours; DEC: limit up / down in degrees; AZ and ALT: one limit in degrees). |
-| **System** | | Start track (once setup is ready), Knob invert, the Link's update channel, then the firmware: `Drive <version>`, the board, **Official build** or **Custom build**. |
+| **System** | | Start track (once setup is ready), Knob invert, Iris's update channel, then the firmware: `Motus <version>`, the board, **Official build** or **Custom build**. |
 
 Language, minimum altitude, beep, supply, Own WiFi and every Motors and System row are kept across power cycles and
 firmware updates; the date and time are not (no clock battery). At power-on (and after the reset button or an update)
-the LCD shows a boot splash for 3 s: OAFE, the version, the board and Official build / Custom build, then
-**Connecting to Link** until the Link answers (15 s at most; any input skips it; with no Link the status screen follows as
+the LCD shows a boot splash for 3 s: OAC, the version, the board and Official build / Custom build, then
+**Connecting to Iris** until Iris answers (15 s at most; any input skips it; with no Iris the status screen follows as
 before); after an unplanned reset (watchdog) it goes straight to the REBOOTED page, with neither. Official images offer five LCD languages (English, Türkçe,
 Français, Deutsch, Español).
 
@@ -250,30 +250,30 @@ A Sync, Set home, the site or clock settings above, the motor steps and any ALT 
 
 ## Network
 
-| Own WiFi | On a phone hotspot | No Link |
+| Own WiFi | On a phone hotspot | No Iris |
 | --- | --- | --- |
-| ![Network](images/lcd-06-settings-11-network.png) | ![Network hotspot](images/lcd-06-settings-12-network-hotspot.png) | ![No Link](images/lcd-06-settings-13-network-none.png) |
+| ![Network](images/lcd-06-settings-11-network.png) | ![Network hotspot](images/lcd-06-settings-12-network-hotspot.png) | ![No Iris](images/lcd-06-settings-13-network-none.png) |
 
 | Line | Meaning |
 | --- | --- |
-| **Mode** | `Own WiFi` (its own access point), `Hotspot` (joined to a phone hotspot), `Connecting`, `Off`, or `No Link` when the Link has been silent for 5 s. |
+| **Mode** | `Own WiFi` (its own access point), `Hotspot` (joined to a phone hotspot), `Connecting`, `Off`, or `No Iris` when Iris has been silent for 5 s. |
 | Second line | The WiFi name. |
-| **IP** | The Link's address (`192.168.4.1` on its own WiFi). |
+| **IP** | Iris's address (`192.168.4.1` on its own WiFi). |
 | **Clients** | Phones on its own WiFi; in Hotspot mode also the signal (dBm, closer to 0 is stronger). |
-| **Own WiFi** (bottom bar) | Click to change: **Auto** (default since v0.20: hotspot first, the own access point only when no saved hotspot links within about 20 s, and it goes down again when one does), **On** (the Link's own access point always up), **Off** (phone hotspot only). A choice you stored before v0.20 is kept. |
-| **Saved networks** (bottom bar) | Turn the knob right for it (left goes back to Own WiFi): the number of hotspots saved on the Link. Click for the list. |
+| **Own WiFi** (bottom bar) | Click to change: **Auto** (default since v0.20: hotspot first, the own access point only when no saved hotspot links within about 20 s, and it goes down again when one does), **On** (Iris's own access point always up), **Off** (phone hotspot only). A choice you stored before v0.20 is kept. |
+| **Saved networks** (bottom bar) | Turn the knob right for it (left goes back to Own WiFi): the number of hotspots saved on Iris. Click for the list. |
 
 | Saved networks bar | The list |
 | --- | --- |
 | ![Saved networks](images/lcd-06-settings-14-network-saved.png) | ![Saved list](images/lcd-06-settings-15-network-saved-list.png) |
 
-The list shows the hotspots saved on the Link, in its join order (`*` marks the one it is on). Click a name to join it:
-**Join asked** shows, the network moves to the top of the Link's list, and the Link switches to it at its next round,
+The list shows the hotspots saved on Iris, in its join order (`*` marks the one it is on). Click a name to join it:
+**Join asked** shows, the network moves to the top of Iris's list, and Iris switches to it at its next round,
 once the mount rests and no session, download or update runs (within a minute; with Own WiFi On not while a phone is
-on its own WiFi), trying that network first. Your phone may have to rejoin the Link on the new network. Add, rename or remove hotspots on
-the phone (Settings > Network) or the USB console ([Advanced Usage](Advanced-Usage)); passwords never reach the LCD. With no Link
-(or a Link older than this Drive) the bar does not move to Saved networks; if the Link stops reporting while it shows
-there, it reads `Saved networks: -` and a click only says **No Link** (or **Link too old**). Hold goes back.
+on its own WiFi), trying that network first. Your phone may have to rejoin Iris on the new network. Add, rename or remove hotspots on
+the phone (Settings > Network) or the USB console ([Advanced Usage](Advanced-Usage)); passwords never reach the LCD. With no Iris
+(or an Iris older than this Motus) the bar does not move to Saved networks; if Iris stops reporting while it shows
+there, it reads `Saved networks: -` and a click only says **No Iris** (or **Iris too old**). Hold goes back.
 
 ## Drivers
 
@@ -341,23 +341,23 @@ Ranges and defaults: [Field Reference](Field-Reference#lcd-and-board-settings). 
 
 ## System
 
-| Boot splash | Connecting to Link | System |
+| Boot splash | Connecting to Iris | System |
 | --- | --- | --- |
 | ![Splash](images/lcd-01-boot-01-splash.png) | ![Connecting](images/lcd-01-boot-02-connecting.png) | ![System](images/lcd-06-settings-23-system.png) |
 
-At power-on the LCD shows OAFE, the version, the board and **Official build** (a signed release image) or **Custom
-build** (your own compile: it updates only with the installer) for 3 s. Then **Connecting to Link** waits for the
-Link (the camera module) to answer: it ends at the first answer, after 15 s, or on any input (a click or the knob). With the Link on a phone
+At power-on the LCD shows OAC, the version, the board and **Official build** (a signed release image) or **Custom
+build** (your own compile: it updates only with the installer) for 3 s. Then **Connecting to Iris** waits for
+Iris (the camera module) to answer: it ends at the first answer, after 15 s, or on any input (a click or the knob). With Iris on a phone
 hotspot with internet, the clock arrives by itself a few seconds later and the SET DATE & TIME bar clears (SET SITE and
-SET HOME follow); with no Link the screen goes on to the status screen after 15 s and you set the clock by hand. After a
-power-up with the Link already running (a Drive reset), the Link sets the clock again. Settings > System:
+SET HOME follow); with no Iris the screen goes on to the status screen after 15 s and you set the clock by hand. After a
+power-up with Iris already running (a Motus reset), Iris sets the clock again. Settings > System:
 
 | Row | What it is |
 | --- | --- |
 | **Start track** | Start tracking once, as soon as the date and time, the site and home are set after power-on (if the mount is idle then). |
 | **Knob invert** | Reverses the knob. |
-| **Updates** | The update channel of the Link (and of the Drive's updates through it): **Stable** or **Beta**, as on the phone (Settings > Update). A click switches it. `-` while the Link does not report it: a click says **No Link**, or **Link too old** for a Link older than this Drive. |
-| `Drive 0.16.0`, board, build | The firmware: version, board, Official build / Custom build. |
+| **Updates** | The update channel of Iris (and of Motus's updates through it): **Stable** or **Beta**, as on the phone (Settings > Update). A click switches it. `-` while Iris does not report it: a click says **No Iris**, or **Iris too old** for an Iris older than this Motus. |
+| `Motus 0.16.0`, board, build | The firmware: version, board, Official build / Custom build. |
 
 ## Warnings, faults and the screen saver
 
